@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#174c3c">
+  <meta name="description" content="大專校院溫室氣體盤查教學工具，支援手機登錄、瀏覽器內計算及環境部 V5 Excel 匯出。">
+  <title>大專校院溫室氣體盤查教學系統</title>
+  <link rel="stylesheet" href="./assets/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至主要內容</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <div>
+        <p class="eyebrow">Campus GHG Inventory</p>
+        <h1>大專校院溫室氣體盤查</h1>
+      </div>
+      <div class="save-state" id="save-state" aria-live="polite">載入中</div>
+    </div>
+  </header>
+
+  <nav class="step-nav" aria-label="盤查步驟">
+    <div class="step-grid" id="step-nav">
+      <button type="button" class="step-button is-active" data-step="1"><span>1</span>基本資料</button>
+      <button type="button" class="step-button" data-step="2"><span>2</span>盤查邊界</button>
+      <button type="button" class="step-button" data-step="3"><span>3</span>排放源</button>
+      <button type="button" class="step-button" data-step="4"><span>4</span>計算檢核</button>
+      <button type="button" class="step-button" data-step="5"><span>5</span>盤查結果</button>
+      <button type="button" class="step-button" data-step="6"><span>6</span>匯出</button>
+    </div>
+  </nav>
+
+  <main id="main-content" class="app-shell">
+    <div id="loading" class="loading-card" role="status">正在載入官方代碼與排放係數…</div>
+
+    <section class="step-panel is-active" data-panel="1" aria-labelledby="step-1-title">
+      <div class="section-heading">
+        <p class="section-kicker">Step 1</p>
+        <h2 id="step-1-title">基本資料</h2>
+        <p>教學資訊只儲存在這台裝置，不會寫入 V5 非指定欄位。</p>
+      </div>
+      <div class="card">
+        <h3>課程與盤查資料</h3>
+        <div class="form-grid" id="basic-teaching-form"></div>
+      </div>
+      <div class="card">
+        <div class="card-heading">
+          <div>
+            <h3>V5 申報必要資料</h3>
+            <p>標示「V5 必填」的內容會寫入官方匯入表單。</p>
+          </div>
+        </div>
+        <div class="form-grid" id="basic-v5-form"></div>
+      </div>
+    </section>
+
+    <section class="step-panel" data-panel="2" aria-labelledby="step-2-title">
+      <div class="section-heading">
+        <p class="section-kicker">Step 2</p>
+        <h2 id="step-2-title">盤查邊界</h2>
+        <p>依教育部核發的學校代碼，逐一登錄校本部、分校或分部。</p>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="primary-button" id="add-campus">新增分據點</button>
+      </div>
+      <div id="campus-list" class="stack"></div>
+      <div class="card">
+        <div class="card-heading">
+          <div>
+            <h3>未納入計算之排放源</h3>
+            <p>僅限官方指引允許排除的地址重疊且同屬列管對象情形。</p>
+          </div>
+          <button type="button" class="secondary-button" id="add-exclusion">新增排除項目</button>
+        </div>
+        <div id="exclusion-list" class="stack compact"></div>
+      </div>
+    </section>
+
+    <section class="step-panel" data-panel="3" aria-labelledby="step-3-title">
+      <div class="section-heading">
+        <p class="section-kicker">Step 3</p>
+        <h2 id="step-3-title">排放源鑑別與活動數據</h2>
+        <p>可從官方大專校院範例快速建立，再依實際單據與設備銘牌修改。</p>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="primary-button" id="add-source">新增排放源</button>
+        <span class="record-count" id="source-count">0 筆</span>
+      </div>
+      <div id="source-editor" class="card editor-card" hidden></div>
+      <div id="source-list" class="stack"></div>
+    </section>
+
+    <section class="step-panel" data-panel="4" aria-labelledby="step-4-title">
+      <div class="section-heading">
+        <p class="section-kicker">Step 4</p>
+        <h2 id="step-4-title">排放量計算與檢核</h2>
+        <p>計算在瀏覽器內完成；每筆紀錄均顯示公式、係數、GWP 與來源。</p>
+      </div>
+      <div id="validation-summary"></div>
+      <div id="calculation-list" class="stack"></div>
+    </section>
+
+    <section class="step-panel" data-panel="5" aria-labelledby="step-5-title">
+      <div class="section-heading">
+        <p class="section-kicker">Step 5</p>
+        <h2 id="step-5-title">盤查結果</h2>
+        <p>彙整 Scope 1、Scope 2、排放型式及建築物排放量。</p>
+      </div>
+      <div id="result-summary"></div>
+    </section>
+
+    <section class="step-panel" data-panel="6" aria-labelledby="step-6-title">
+      <div class="section-heading">
+        <p class="section-kicker">Step 6</p>
+        <h2 id="step-6-title">匯出與備份</h2>
+        <p>V5 Excel 以官方原始範本轉成的 XLSX 為底稿，只填入指定工作表與欄位。</p>
+      </div>
+      <div id="export-readiness"></div>
+      <div class="export-grid">
+        <button type="button" class="export-card" id="export-v5"><strong>官方 V5 格式 Excel</strong><span>保留 9 個官方工作表、欄位順序與範本結構</span></button>
+        <button type="button" class="export-card" id="export-inventory"><strong>溫室氣體排放量清冊</strong><span>輸出摘要與排放源明細 XLSX</span></button>
+        <button type="button" class="export-card" id="export-csv"><strong>原始活動數據 CSV</strong><span>UTF-8 BOM，可直接以 Excel 開啟</span></button>
+        <button type="button" class="export-card" id="export-json"><strong>專案備份 JSON</strong><span>包含課程欄位，可重新匯入繼續編輯</span></button>
+      </div>
+      <div class="card">
+        <h3>還原專案</h3>
+        <label class="file-label" for="import-json">選擇先前匯出的 JSON 備份</label>
+        <input id="import-json" type="file" accept="application/json,.json">
+      </div>
+      <div class="privacy-note">
+        <strong>隱私與資料處理</strong>
+        <p>資料只存於瀏覽器 LocalStorage。本站不需要登入、API Key、伺服器或資料庫，也不會傳送學生個資。</p>
+      </div>
+    </section>
+
+    <div class="step-actions">
+      <button type="button" class="secondary-button" id="previous-step">上一步</button>
+      <button type="button" class="primary-button" id="next-step">下一步</button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>係數版本：環境部 113 年 2 月 5 日公告排放係數、IPCC AR5 GWP；V5 填表說明版本 2026/02/24。</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="./assets/js/app.js"></script>
+</body>
+</html>
